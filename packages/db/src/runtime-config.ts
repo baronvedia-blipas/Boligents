@@ -42,13 +42,16 @@ function expandHomePrefix(value: string): string {
 }
 
 function resolvePaperclipHomeDir(): string {
-  const envHome = process.env.PAPERCLIP_HOME?.trim();
+  const envHome = (process.env.BOLIGENTS_HOME ?? process.env.PAPERCLIP_HOME)?.trim();
   if (envHome) return path.resolve(expandHomePrefix(envHome));
+  // Prefer ~/.boligents if it exists, fall back to ~/.paperclip
+  const boligentsHome = path.resolve(os.homedir(), ".boligents");
+  if (existsSync(boligentsHome)) return boligentsHome;
   return path.resolve(os.homedir(), ".paperclip");
 }
 
 function resolvePaperclipInstanceId(): string {
-  const raw = process.env.PAPERCLIP_INSTANCE_ID?.trim() || DEFAULT_INSTANCE_ID;
+  const raw = (process.env.BOLIGENTS_INSTANCE_ID ?? process.env.PAPERCLIP_INSTANCE_ID)?.trim() || DEFAULT_INSTANCE_ID;
   if (!INSTANCE_ID_RE.test(raw)) {
     throw new Error(`Invalid PAPERCLIP_INSTANCE_ID '${raw}'.`);
   }
@@ -76,6 +79,9 @@ function findConfigFileFromAncestors(startDir: string): string | null {
   let currentDir = path.resolve(startDir);
 
   while (true) {
+    // Check .boligents first, then fall back to .paperclip
+    const boligentsCandidate = path.resolve(currentDir, ".boligents", CONFIG_BASENAME);
+    if (existsSync(boligentsCandidate)) return boligentsCandidate;
     const candidate = path.resolve(currentDir, ".paperclip", CONFIG_BASENAME);
     if (existsSync(candidate)) return candidate;
 
@@ -86,8 +92,9 @@ function findConfigFileFromAncestors(startDir: string): string | null {
 }
 
 function resolvePaperclipConfigPath(): string {
-  if (process.env.PAPERCLIP_CONFIG?.trim()) {
-    return path.resolve(process.env.PAPERCLIP_CONFIG.trim());
+  const configEnv = (process.env.BOLIGENTS_CONFIG ?? process.env.PAPERCLIP_CONFIG)?.trim();
+  if (configEnv) {
+    return path.resolve(configEnv);
   }
   return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath();
 }

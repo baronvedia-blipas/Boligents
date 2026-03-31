@@ -1,5 +1,5 @@
-import type { Agent, CompanyPortabilitySidebarOrder, Project } from "@paperclipai/shared";
-import { deriveProjectUrlKey, normalizeAgentUrlKey } from "@paperclipai/shared";
+import type { Agent, CompanyPortabilitySidebarOrder, Project } from "@boligents/shared";
+import { deriveProjectUrlKey, normalizeAgentUrlKey } from "@boligents/shared";
 
 function uniqueSlug(base: string, used: Set<string>) {
   if (!used.has(base)) {

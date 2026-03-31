@@ -1,0 +1,95 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "issues": "Issues",
+    "agents": "Agents",
+    "inbox": "Inbox",
+    "goals": "Goals",
+    "projects": "Projects",
+    "routines": "Routines",
+    "settings": "Settings",
+    "skills": "Skills",
+    "costs": "Costs",
+    "activity": "Activity",
+    "org": "Organization",
+    "newIssue": "New Issue"
+  },
+  "actions": {
+    "create": "Create",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "export": "Export",
+    "import": "Import",
+    "approve": "Approve",
+    "reject": "Reject",
+    "pause": "Pause",
+    "resume": "Resume",
+    "retry": "Retry"
+  },
+  "status": {
+    "todo": "To Do",
+    "in_progress": "In Progress",
+    "in_review": "In Review",
+    "done": "Done",
+    "cancelled": "Cancelled",
+    "blocked": "Blocked",
+    "backlog": "Backlog"
+  },
+  "agents": {
+    "running": "Running",
+    "idle": "Idle",
+    "paused": "Paused",
+    "error": "Error",
+    "terminated": "Terminated",
+    "hire": "Hire",
+    "assign_task": "Assign Task",
+    "run_heartbeat": "Run Heartbeat",
+    "configuration": "Configuration",
+    "instructions": "Instructions",
+    "skills": "Skills",
+    "runs": "Runs",
+    "budget": "Budget",
+    "live": "Live"
+  },
+  "priority": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "none": "None"
+  },
+  "common": {
+    "loading": "Loading...",
+    "no_results": "No results",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "view_all": "View All",
+    "see_more": "See More",
+    "welcome": "Welcome",
+    "company": "Company",
+    "project": "Project"
+  },
+  "costs": {
+    "month_spend": "Month Spend",
+    "budget": "Budget",
+    "unlimited": "Unlimited",
+    "inference_spend": "Inference Spend",
+    "agents_enabled": "Agents Enabled",
+    "tasks_in_progress": "Tasks in Progress",
+    "pending_approvals": "Pending Approvals"
+  },
+  "errors": {
+    "not_found": "Not Found",
+    "unauthorized": "Unauthorized",
+    "forbidden": "Forbidden",
+    "server_error": "Server Error",
+    "validation_error": "Validation Error"
+  }
+}

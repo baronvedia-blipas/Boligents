@@ -1,0 +1,95 @@
+{
+  "nav": {
+    "dashboard": "Panel",
+    "issues": "Tareas",
+    "agents": "Agentes",
+    "inbox": "Bandeja de entrada",
+    "goals": "Objetivos",
+    "projects": "Proyectos",
+    "routines": "Rutinas",
+    "settings": "Configuraci\u00f3n",
+    "skills": "Habilidades",
+    "costs": "Costos",
+    "activity": "Actividad",
+    "org": "Organizaci\u00f3n",
+    "newIssue": "Nueva tarea"
+  },
+  "actions": {
+    "create": "Crear",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "export": "Exportar",
+    "import": "Importar",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "retry": "Reintentar"
+  },
+  "status": {
+    "todo": "Por hacer",
+    "in_progress": "En progreso",
+    "in_review": "En revisi\u00f3n",
+    "done": "Completado",
+    "cancelled": "Cancelado",
+    "blocked": "Bloqueado",
+    "backlog": "Backlog"
+  },
+  "agents": {
+    "running": "Ejecutando",
+    "idle": "Inactivo",
+    "paused": "Pausado",
+    "error": "Error",
+    "terminated": "Terminado",
+    "hire": "Contratar",
+    "assign_task": "Asignar tarea",
+    "run_heartbeat": "Ejecutar heartbeat",
+    "configuration": "Configuraci\u00f3n",
+    "instructions": "Instrucciones",
+    "skills": "Habilidades",
+    "runs": "Ejecuciones",
+    "budget": "Presupuesto",
+    "live": "En vivo"
+  },
+  "priority": {
+    "critical": "Cr\u00edtico",
+    "high": "Alto",
+    "medium": "Medio",
+    "low": "Bajo",
+    "none": "Sin prioridad"
+  },
+  "common": {
+    "loading": "Cargando...",
+    "no_results": "Sin resultados",
+    "confirm": "Confirmar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "close": "Cerrar",
+    "view_all": "Ver todo",
+    "see_more": "Ver m\u00e1s",
+    "welcome": "Bienvenido",
+    "company": "Empresa",
+    "project": "Proyecto"
+  },
+  "costs": {
+    "month_spend": "Gasto del mes",
+    "budget": "Presupuesto",
+    "unlimited": "Ilimitado",
+    "inference_spend": "Gasto en inferencia",
+    "agents_enabled": "Agentes habilitados",
+    "tasks_in_progress": "Tareas en progreso",
+    "pending_approvals": "Aprobaciones pendientes"
+  },
+  "errors": {
+    "not_found": "No encontrado",
+    "unauthorized": "No autorizado",
+    "forbidden": "Acceso denegado",
+    "server_error": "Error del servidor",
+    "validation_error": "Error de validaci\u00f3n"
+  }
+}

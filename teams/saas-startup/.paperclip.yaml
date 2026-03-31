@@ -1,0 +1,31 @@
+agents:
+  ceo:
+    adapterType: claude_local
+    adapterConfig:
+      model: claude-sonnet-4-6
+      maxTurnsPerRun: 200
+    budgetMonthlyCents: 400000
+  cto:
+    adapterType: claude_local
+    adapterConfig:
+      model: claude-sonnet-4-6
+      maxTurnsPerRun: 300
+    budgetMonthlyCents: 500000
+  fullstack:
+    adapterType: claude_local
+    adapterConfig:
+      model: claude-sonnet-4-6
+      maxTurnsPerRun: 300
+    budgetMonthlyCents: 400000
+  devops:
+    adapterType: claude_local
+    adapterConfig:
+      model: claude-sonnet-4-6
+      maxTurnsPerRun: 300
+    budgetMonthlyCents: 300000
+
+envInputs:
+  - key: ANTHROPIC_API_KEY
+    kind: secret
+    requirement: required
+    description: Anthropic API key for Claude agents

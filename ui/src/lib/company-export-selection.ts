@@ -1,4 +1,4 @@
-import type { CompanyPortabilityIssueManifestEntry } from "@paperclipai/shared";
+import type { CompanyPortabilityIssueManifestEntry } from "@boligents/shared";
 
 function isTaskPath(filePath: string): boolean {
   return /(?:^|\/)tasks\//.test(filePath);

@@ -1,4 +1,4 @@
-# @paperclipai/adapter-utils
+# @boligents/adapter-utils
 
 ## 0.3.1
 

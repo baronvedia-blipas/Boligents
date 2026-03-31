@@ -39,10 +39,10 @@ export function SidebarNavItem({
       onClick={() => { if (isMobile) setSidebarOpen(false); }}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium transition-colors",
+          "flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium",
           isActive
-            ? "bg-accent text-foreground"
-            : "text-foreground/80 hover:bg-accent/50 hover:text-foreground",
+            ? "border-l-3 border-primary text-foreground font-semibold"
+            : "text-muted-foreground hover:text-foreground border-l-3 border-transparent",
           className,
         )
       }

@@ -130,6 +130,18 @@ export const queryKeys = {
   liveRuns: (companyId: string) => ["live-runs", companyId] as const,
   runIssues: (runId: string) => ["run-issues", runId] as const,
   org: (companyId: string) => ["org", companyId] as const,
+  analytics: {
+    summary: (companyId: string, preset: string) => ["analytics", "summary", companyId, preset] as const,
+    velocity: (companyId: string, preset: string) => ["analytics", "velocity", companyId, preset] as const,
+    costTrend: (companyId: string, preset: string) => ["analytics", "cost-trend", companyId, preset] as const,
+  },
+  integrations: {
+    slack: (companyId: string) => ["integrations", "slack", companyId] as const,
+  },
+  marketplace: {
+    teams: ["marketplace", "teams"] as const,
+    team: (slug: string) => ["marketplace", "teams", slug] as const,
+  },
   skills: {
     available: ["skills", "available"] as const,
   },

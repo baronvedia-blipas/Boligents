@@ -10,6 +10,11 @@ function findConfigFileFromAncestors(startDir: string): string | null {
   let currentDir = absoluteStartDir;
 
   while (true) {
+    // Check .boligents first, then fall back to .paperclip
+    const boligentsCandidate = path.resolve(currentDir, ".boligents", PAPERCLIP_CONFIG_BASENAME);
+    if (fs.existsSync(boligentsCandidate)) {
+      return boligentsCandidate;
+    }
     const candidate = path.resolve(currentDir, ".paperclip", PAPERCLIP_CONFIG_BASENAME);
     if (fs.existsSync(candidate)) {
       return candidate;
@@ -25,7 +30,8 @@ function findConfigFileFromAncestors(startDir: string): string | null {
 
 export function resolvePaperclipConfigPath(overridePath?: string): string {
   if (overridePath) return path.resolve(overridePath);
-  if (process.env.PAPERCLIP_CONFIG) return path.resolve(process.env.PAPERCLIP_CONFIG);
+  const configEnv = process.env.BOLIGENTS_CONFIG ?? process.env.PAPERCLIP_CONFIG;
+  if (configEnv) return path.resolve(configEnv);
   return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath();
 }
 

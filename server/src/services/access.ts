@@ -1,11 +1,11 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@boligents/db";
 import {
   companyMemberships,
   instanceUserRoles,
   principalPermissionGrants,
-} from "@paperclipai/db";
-import type { PermissionKey, PrincipalType } from "@paperclipai/shared";
+} from "@boligents/db";
+import type { PermissionKey, PrincipalType } from "@boligents/shared";
 
 type MembershipRow = typeof companyMemberships.$inferSelect;
 type GrantInput = {

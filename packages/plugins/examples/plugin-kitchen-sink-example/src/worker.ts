@@ -20,8 +20,8 @@ import {
   type ScopeKey,
   type ToolResult,
   type ToolRunContext,
-} from "@paperclipai/plugin-sdk";
-import type { Goal, Issue } from "@paperclipai/shared";
+} from "@boligents/plugin-sdk";
+import type { Goal, Issue } from "@boligents/shared";
 import {
   DEFAULT_CONFIG,
   JOB_KEYS,

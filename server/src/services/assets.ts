@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { assets } from "@paperclipai/db";
+import type { Db } from "@boligents/db";
+import { assets } from "@boligents/db";
 
 export function assetService(db: Db) {
   return {
