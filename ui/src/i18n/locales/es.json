@@ -12,7 +12,10 @@
     "costs": "Costos",
     "activity": "Actividad",
     "org": "Organizaci\u00f3n",
-    "newIssue": "Nueva tarea"
+    "newIssue": "Nueva tarea",
+    "marketplace": "Marketplace",
+    "analytics": "Analytics",
+    "integrations": "Integraciones"
   },
   "actions": {
     "create": "Crear",
