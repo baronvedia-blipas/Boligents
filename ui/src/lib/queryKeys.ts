@@ -148,6 +148,9 @@ export const queryKeys = {
   skills: {
     available: ["skills", "available"] as const,
   },
+  nextSteps: {
+    get: (companyId: string) => ["next-steps", companyId] as const,
+  },
   plugins: {
     all: ["plugins"] as const,
     examples: ["plugins", "examples"] as const,
