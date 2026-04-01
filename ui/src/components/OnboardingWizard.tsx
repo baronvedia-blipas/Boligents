@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useParams } from "@/lib/router";
 import { useDialog } from "../context/DialogContext";
 import { useCompany } from "../context/CompanyContext";
 import { companiesApi } from "../api/companies";
+import { marketplaceApi, type MarketplaceTeam } from "../api/marketplace";
 import { goalsApi } from "../api/goals";
 import { agentsApi } from "../api/agents";
 import { issuesApi } from "../api/issues";
@@ -111,6 +112,7 @@ export function OnboardingWizard() {
   // Step 1
   const [companyName, setCompanyName] = useState("");
   const [companyGoal, setCompanyGoal] = useState("");
+  const [selectedTeam, setSelectedTeam] = useState<MarketplaceTeam | null>(null);
 
   // Step 2
   const [agentName, setAgentName] = useState("CEO");
@@ -158,6 +160,11 @@ export function OnboardingWizard() {
   const [createdAgentId, setCreatedAgentId] = useState<string | null>(null);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
   const [createdIssueRef, setCreatedIssueRef] = useState<string | null>(null);
+
+  const { data: marketplaceTeams } = useQuery({
+    queryKey: ["marketplace", "teams"],
+    queryFn: () => marketplaceApi.listTeams(),
+  });
 
   useEffect(() => {
     setRouteDismissed(false);
@@ -586,6 +593,19 @@ export function OnboardingWizard() {
         });
       }
 
+      // Install marketplace team if selected
+      if (selectedTeam && createdCompanyId) {
+        try {
+          await marketplaceApi.installTeam(selectedTeam.slug, {
+            companyId: createdCompanyId,
+            adapterType: adapterType || "claude_local",
+            model: model || "claude-sonnet-4-6",
+          });
+        } catch (e) {
+          console.error("Failed to install team template:", e);
+        }
+      }
+
       setSelectedCompanyId(createdCompanyId);
       reset();
       closeOnboarding();
@@ -706,6 +726,47 @@ export function OnboardingWizard() {
                       autoFocus
                     />
                   </div>
+                  {/* Team Template Selector */}
+                  <div className="space-y-3 pt-4 border-t border-border">
+                    <div>
+                      <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                        Start with a team template (optional)
+                      </span>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Pre-configured agent teams ready to go
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTeam(null)}
+                        className={cn(
+                          "p-3 rounded-md border-2 text-left text-sm",
+                          !selectedTeam ? "border-primary bg-primary/10" : "border-border hover:border-muted-foreground/50"
+                        )}
+                      >
+                        <span className="text-lg">{"\u{1F6E0}\u{FE0F}"}</span>
+                        <div className="font-semibold mt-1">Custom Setup</div>
+                        <div className="text-[10px] text-muted-foreground">Configure your own team</div>
+                      </button>
+                      {(marketplaceTeams ?? []).slice(0, 5).map((team) => (
+                        <button
+                          key={team.slug}
+                          type="button"
+                          onClick={() => setSelectedTeam(team)}
+                          className={cn(
+                            "p-3 rounded-md border-2 text-left text-sm",
+                            selectedTeam?.slug === team.slug ? "border-primary bg-primary/10" : "border-border hover:border-muted-foreground/50"
+                          )}
+                        >
+                          <span className="text-lg">{team.icon}</span>
+                          <div className="font-semibold mt-1">{team.name}</div>
+                          <div className="text-[10px] text-muted-foreground">{team.agentCount} agents</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="group">
                     <label
                       className={cn(
