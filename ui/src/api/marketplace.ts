@@ -22,7 +22,22 @@ export interface MarketplaceTeamAgent {
   skills: string[];
 }
 
+export interface InstallTeamRequest {
+  companyId: string;
+  adapterType?: string;
+  model?: string;
+}
+
+export interface InstallTeamResult {
+  companyId: string;
+  teamSlug: string;
+  teamName: string;
+  agentsCreated: Array<{ id: string; name: string; role: string }>;
+}
+
 export const marketplaceApi = {
   listTeams: () => api.get<MarketplaceTeam[]>("/marketplace/teams"),
   getTeam: (slug: string) => api.get<MarketplaceTeam & { localPath: string }>(`/marketplace/teams/${slug}`),
+  installTeam: (slug: string, data: InstallTeamRequest) =>
+    api.post<InstallTeamResult>(`/marketplace/teams/${slug}/install`, data),
 };

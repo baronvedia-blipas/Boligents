@@ -1,20 +1,38 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
+import { useCompany } from "../context/CompanyContext";
 import { marketplaceApi } from "../api/marketplace";
-import { Link } from "../lib/router";
+import { Link, useNavigate } from "../lib/router";
 import { cn } from "../lib/utils";
-import { ArrowLeft, Users, Boxes, ChevronRight, Download } from "lucide-react";
+import { ArrowLeft, Users, Boxes, ChevronRight, Download, CheckCircle2 } from "lucide-react";
 
 export function MarketplaceTeamDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const { selectedCompanyId } = useCompany();
+  const navigate = useNavigate();
+
+  const [showInstall, setShowInstall] = useState(false);
+  const [adapterType, setAdapterType] = useState("claude_local");
+  const [model, setModel] = useState("claude-sonnet-4-6");
 
   const { data: team, isLoading } = useQuery({
     queryKey: ["marketplace", "teams", slug],
     queryFn: () => marketplaceApi.getTeam(slug!),
     enabled: !!slug,
+  });
+
+  const installMutation = useMutation({
+    mutationFn: () => marketplaceApi.installTeam(slug!, {
+      companyId: selectedCompanyId!,
+      adapterType,
+      model,
+    }),
+    onSuccess: () => {
+      setTimeout(() => navigate("/agents"), 1500);
+    },
   });
 
   useEffect(() => {
@@ -65,13 +83,13 @@ export function MarketplaceTeamDetail() {
               </div>
             </div>
           </div>
-          <Link
-            to={`/company/import`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors"
+          <button
+            onClick={() => setShowInstall(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90"
           >
             <Download className="h-4 w-4" />
             Install Team
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -114,6 +132,81 @@ export function MarketplaceTeamDetail() {
           ))}
         </div>
       </div>
+
+      {showInstall && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-card border-2 border-border rounded-md p-6 w-full max-w-md space-y-4">
+            {installMutation.isSuccess ? (
+              <>
+                <div className="text-center space-y-2">
+                  <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
+                  <h3 className="text-lg font-bold">Team Installed!</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {installMutation.data?.agentsCreated.length} agents created. Redirecting...
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg font-bold">Install {team.name}</h3>
+                <p className="text-sm text-muted-foreground">
+                  This will create {team.agentCount} agents in your company.
+                </p>
+
+                <div>
+                  <label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Adapter</label>
+                  <select
+                    value={adapterType}
+                    onChange={(e) => setAdapterType(e.target.value)}
+                    className="w-full mt-1 px-3 py-2 rounded-md border-2 border-border bg-background text-sm font-medium"
+                  >
+                    <option value="claude_local">Claude Code</option>
+                    <option value="codex_local">Codex</option>
+                    <option value="gemini_local">Gemini CLI</option>
+                    <option value="hermes_local">Hermes Agent</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Model</label>
+                  <select
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    className="w-full mt-1 px-3 py-2 rounded-md border-2 border-border bg-background text-sm font-medium"
+                  >
+                    <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
+                    <option value="claude-opus-4-6">Claude Opus 4.6</option>
+                    <option value="claude-haiku-4-5">Claude Haiku 4.5</option>
+                  </select>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => installMutation.mutate()}
+                    disabled={installMutation.isPending}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-semibold text-sm disabled:opacity-50"
+                  >
+                    {installMutation.isPending ? "Installing..." : `Install ${team.agentCount} Agents`}
+                  </button>
+                  <button
+                    onClick={() => setShowInstall(false)}
+                    disabled={installMutation.isPending}
+                    className="px-4 py-2.5 rounded-md border-2 border-border text-sm font-medium disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+
+                {installMutation.isError && (
+                  <p className="text-sm text-destructive">
+                    Failed to install team. Please try again.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
