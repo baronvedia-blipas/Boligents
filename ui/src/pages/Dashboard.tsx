@@ -27,6 +27,8 @@ import { PageSkeleton } from "../components/PageSkeleton";
 import type { Agent, Issue } from "@boligents/shared";
 import { PluginSlotOutlet } from "@/plugins/slots";
 import { ActionBar } from "../components/ActionBar";
+import { BudgetWarnings } from "../components/BudgetWarnings";
+import { HelpTooltip } from "../components/HelpTooltip";
 
 function getRecentIssues(issues: Issue[]): Issue[] {
   return [...issues]
@@ -194,6 +196,8 @@ export function Dashboard() {
 
       <ActionBar />
 
+      <BudgetWarnings />
+
       {hasNoAgents && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/25 dark:bg-amber-950/60">
           <div className="flex items-center gap-2.5">
@@ -316,6 +320,7 @@ export function Dashboard() {
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
                   Recent Activity
+                  <HelpTooltip text="Live feed of agent actions: task updates, completions, and status changes." />
                 </h3>
                 <div className="border border-border divide-y divide-border overflow-hidden">
                   {recentActivity.map((event) => (
@@ -336,6 +341,7 @@ export function Dashboard() {
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
                 Recent Tasks
+                <HelpTooltip text="Latest tasks assigned to your agents, sorted by most recently updated." />
               </h3>
               {recentIssues.length === 0 ? (
                 <div className="border border-border p-4">

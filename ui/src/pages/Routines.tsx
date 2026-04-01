@@ -507,7 +507,10 @@ export function Routines() {
           <div className="py-12">
             <EmptyState
               icon={Repeat}
-              message="No routines yet. Use Create routine to define the first recurring workflow."
+              title="No routines yet"
+              description="Routines automate recurring work. Create one to schedule tasks for your agents on a regular basis."
+              actionLabel="Create Routine"
+              actionUrl="/routines"
             />
           </div>
         ) : (

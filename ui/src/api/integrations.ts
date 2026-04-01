@@ -25,4 +25,20 @@ export const integrationsApi = {
     api.delete(`/companies/${companyId}/integrations/slack`),
   testSlack: (companyId: string) =>
     api.post<{ success: boolean }>(`/companies/${companyId}/integrations/slack/test`, {}),
+  getWhatsapp: (companyId: string) =>
+    api.get<any>(`/companies/${companyId}/integrations/whatsapp`),
+  saveWhatsapp: (companyId: string, data: any) =>
+    api.post<any>(`/companies/${companyId}/integrations/whatsapp`, data),
+  deleteWhatsapp: (companyId: string) =>
+    api.delete(`/companies/${companyId}/integrations/whatsapp`),
+  testWhatsapp: (companyId: string) =>
+    api.post<any>(`/companies/${companyId}/integrations/whatsapp/test`, {}),
+  getEmail: (companyId: string) =>
+    api.get<any>(`/companies/${companyId}/integrations/email`),
+  saveEmail: (companyId: string, data: any) =>
+    api.post<any>(`/companies/${companyId}/integrations/email`, data),
+  deleteEmail: (companyId: string) =>
+    api.delete(`/companies/${companyId}/integrations/email`),
+  testEmail: (companyId: string) =>
+    api.post<any>(`/companies/${companyId}/integrations/email/test`, {}),
 };

@@ -5,7 +5,7 @@ import { useCompany } from "../context/CompanyContext";
 import { analyticsApi } from "../api/analytics";
 import type { AgentProductivity, AgentRunMetrics, AgentCostMetrics } from "../api/analytics";
 import { cn } from "../lib/utils";
-import { Clock, CheckCircle2, DollarSign, Zap, TrendingUp, Users } from "lucide-react";
+import { Clock, CheckCircle2, DollarSign, Zap, TrendingUp, Users, FileText } from "lucide-react";
 
 type DatePreset = "7d" | "30d" | "90d" | "all";
 
@@ -71,6 +71,16 @@ export function Analytics() {
           <h1 className="text-2xl font-bold">Analytics</h1>
           <p className="text-muted-foreground text-sm mt-1">Business metrics and agent productivity</p>
         </div>
+        <div className="flex items-center gap-3">
+        <a
+          href={`/api/companies/${selectedCompanyId}/analytics/export?${range.from ? `from=${range.from}` : ""}${range.to ? `&to=${range.to}` : ""}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border-2 border-border text-sm font-semibold hover:bg-muted"
+        >
+          <FileText className="h-4 w-4" />
+          Export Report
+        </a>
         {/* Date range selector */}
         <div className="flex items-center gap-1 bg-secondary rounded-lg p-1">
           {(["7d", "30d", "90d", "all"] as DatePreset[]).map((p) => (
@@ -85,6 +95,7 @@ export function Analytics() {
               {p === "all" ? "All Time" : `Last ${p}`}
             </button>
           ))}
+        </div>
         </div>
       </div>
 

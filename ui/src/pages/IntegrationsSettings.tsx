@@ -30,6 +30,27 @@ export function IntegrationsSettings() {
   ]);
   const [testStatus, setTestStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
+  // WhatsApp state
+  const [waPhoneNumberId, setWaPhoneNumberId] = useState("");
+  const [waAccessToken, setWaAccessToken] = useState("");
+  const [waVerifyToken, setWaVerifyToken] = useState("");
+  const [waRecipientNumber, setWaRecipientNumber] = useState("");
+  const [waEnabled, setWaEnabled] = useState(true);
+  const [waSelectedEvents, setWaSelectedEvents] = useState<string[]>([
+    "issue.created", "approval.created", "agent.run.failed",
+  ]);
+  const [waTestStatus, setWaTestStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
+  // Email state
+  const [emApiKey, setEmApiKey] = useState("");
+  const [emFromEmail, setEmFromEmail] = useState("");
+  const [emToEmail, setEmToEmail] = useState("");
+  const [emEnabled, setEmEnabled] = useState(true);
+  const [emSelectedEvents, setEmSelectedEvents] = useState<string[]>([
+    "approval.created", "agent.run.failed",
+  ]);
+  const [emTestStatus, setEmTestStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
   useEffect(() => {
     setBreadcrumbs([{ label: "Integrations" }]);
   }, [setBreadcrumbs]);
@@ -37,6 +58,18 @@ export function IntegrationsSettings() {
   const { data: slack, isLoading } = useQuery({
     queryKey: ["integrations", "slack", selectedCompanyId],
     queryFn: () => integrationsApi.getSlack(selectedCompanyId!),
+    enabled: !!selectedCompanyId,
+  });
+
+  const { data: whatsapp, isLoading: waLoading } = useQuery({
+    queryKey: ["integrations", "whatsapp", selectedCompanyId],
+    queryFn: () => integrationsApi.getWhatsapp(selectedCompanyId!),
+    enabled: !!selectedCompanyId,
+  });
+
+  const { data: email, isLoading: emLoading } = useQuery({
+    queryKey: ["integrations", "email", selectedCompanyId],
+    queryFn: () => integrationsApi.getEmail(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
 
@@ -50,6 +83,27 @@ export function IntegrationsSettings() {
       if (slack.events?.length) setSelectedEvents(slack.events);
     }
   }, [slack]);
+
+  useEffect(() => {
+    if (whatsapp) {
+      setWaPhoneNumberId(whatsapp.config?.phoneNumberId || "");
+      setWaAccessToken(whatsapp.config?.accessToken || "");
+      setWaVerifyToken(whatsapp.config?.verifyToken || "");
+      setWaRecipientNumber(whatsapp.config?.recipientNumber || "");
+      setWaEnabled(whatsapp.enabled);
+      if (whatsapp.events?.length) setWaSelectedEvents(whatsapp.events);
+    }
+  }, [whatsapp]);
+
+  useEffect(() => {
+    if (email) {
+      setEmApiKey(email.config?.apiKey || "");
+      setEmFromEmail(email.config?.fromEmail || "");
+      setEmToEmail(email.config?.toEmail || "");
+      setEmEnabled(email.enabled);
+      if (email.events?.length) setEmSelectedEvents(email.events);
+    }
+  }, [email]);
 
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -73,6 +127,48 @@ export function IntegrationsSettings() {
     },
   });
 
+  // WhatsApp mutations
+  const waSaveMutation = useMutation({
+    mutationFn: () =>
+      integrationsApi.saveWhatsapp(selectedCompanyId!, {
+        config: { phoneNumberId: waPhoneNumberId, accessToken: waAccessToken, verifyToken: waVerifyToken, recipientNumber: waRecipientNumber },
+        enabled: waEnabled,
+        events: waSelectedEvents,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations", "whatsapp"] });
+    },
+  });
+
+  const waDeleteMutation = useMutation({
+    mutationFn: () => integrationsApi.deleteWhatsapp(selectedCompanyId!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations", "whatsapp"] });
+      setWaPhoneNumberId(""); setWaAccessToken(""); setWaVerifyToken(""); setWaRecipientNumber("");
+    },
+  });
+
+  // Email mutations
+  const emSaveMutation = useMutation({
+    mutationFn: () =>
+      integrationsApi.saveEmail(selectedCompanyId!, {
+        config: { apiKey: emApiKey, fromEmail: emFromEmail, toEmail: emToEmail },
+        enabled: emEnabled,
+        events: emSelectedEvents,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations", "email"] });
+    },
+  });
+
+  const emDeleteMutation = useMutation({
+    mutationFn: () => integrationsApi.deleteEmail(selectedCompanyId!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations", "email"] });
+      setEmApiKey(""); setEmFromEmail(""); setEmToEmail("");
+    },
+  });
+
   const handleTest = async () => {
     setTestStatus("sending");
     try {
@@ -91,7 +187,45 @@ export function IntegrationsSettings() {
     );
   };
 
+  const handleWaTest = async () => {
+    setWaTestStatus("sending");
+    try {
+      await integrationsApi.testWhatsapp(selectedCompanyId!);
+      setWaTestStatus("success");
+      setTimeout(() => setWaTestStatus("idle"), 3000);
+    } catch {
+      setWaTestStatus("error");
+      setTimeout(() => setWaTestStatus("idle"), 3000);
+    }
+  };
+
+  const toggleWaEvent = (key: string) => {
+    setWaSelectedEvents((prev) =>
+      prev.includes(key) ? prev.filter((e) => e !== key) : [...prev, key]
+    );
+  };
+
+  const handleEmTest = async () => {
+    setEmTestStatus("sending");
+    try {
+      await integrationsApi.testEmail(selectedCompanyId!);
+      setEmTestStatus("success");
+      setTimeout(() => setEmTestStatus("idle"), 3000);
+    } catch {
+      setEmTestStatus("error");
+      setTimeout(() => setEmTestStatus("idle"), 3000);
+    }
+  };
+
+  const toggleEmEvent = (key: string) => {
+    setEmSelectedEvents((prev) =>
+      prev.includes(key) ? prev.filter((e) => e !== key) : [...prev, key]
+    );
+  };
+
   const isConnected = slack?.id && slack?.enabled && webhookUrl;
+  const waIsConnected = whatsapp?.id && whatsapp?.enabled && waPhoneNumberId;
+  const emIsConnected = email?.id && email?.enabled && emApiKey;
   const webhookEndpoint = `${window.location.origin}/api/webhooks/slack`;
 
   if (isLoading) {
@@ -262,31 +396,269 @@ export function IntegrationsSettings() {
         </div>
       </div>
 
-      {/* WhatsApp - Coming Soon */}
-      <div className="rounded-lg border border-border bg-card opacity-60">
-        <div className="px-6 py-4 flex items-center justify-between">
+      {/* WhatsApp Integration */}
+      <div className="rounded-lg border border-border bg-card">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Phone className="h-5 w-5" />
             <div>
               <h2 className="font-semibold">WhatsApp</h2>
-              <p className="text-xs text-muted-foreground">WhatsApp Business API integration</p>
+              <p className="text-xs text-muted-foreground">Send notifications via WhatsApp Business API (Meta Cloud API)</p>
             </div>
           </div>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">Coming Soon</span>
+          <div className="flex items-center gap-2">
+            <span className={cn(
+              "text-xs px-2 py-0.5 rounded-full",
+              waIsConnected ? "bg-green-500/20 text-green-500" : "bg-muted text-muted-foreground"
+            )}>
+              {waIsConnected ? "Connected" : "Not Connected"}
+            </span>
+            <label className="relative inline-flex cursor-pointer">
+              <input
+                type="checkbox"
+                checked={waEnabled}
+                onChange={(e) => setWaEnabled(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-9 h-5 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+            </label>
+          </div>
+        </div>
+
+        <div className="px-6 py-5 space-y-4">
+          <div>
+            <label className="text-sm font-medium">Phone Number ID</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Found in your Meta Business App &rarr; WhatsApp &rarr; API Setup
+            </p>
+            <input
+              type="text"
+              placeholder="e.g. 123456789012345"
+              value={waPhoneNumberId}
+              onChange={(e) => setWaPhoneNumberId(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Access Token</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Permanent token from Meta Business App settings
+            </p>
+            <input
+              type="password"
+              placeholder="Enter access token..."
+              value={waAccessToken}
+              onChange={(e) => setWaAccessToken(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Recipient Number</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Phone number to receive notifications (with country code, e.g. +591...)
+            </p>
+            <input
+              type="text"
+              placeholder="+591 70012345"
+              value={waRecipientNumber}
+              onChange={(e) => setWaRecipientNumber(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Verify Token (optional)</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Used for webhook verification from Meta
+            </p>
+            <input
+              type="text"
+              placeholder="Custom verify token..."
+              value={waVerifyToken}
+              onChange={(e) => setWaVerifyToken(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          {/* Events */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Notification Events</label>
+            <div className="space-y-2">
+              {AVAILABLE_EVENTS.map((event) => (
+                <label key={event.key} className="flex items-start gap-3 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    checked={waSelectedEvents.includes(event.key)}
+                    onChange={() => toggleWaEvent(event.key)}
+                    className="mt-0.5 rounded border-border"
+                  />
+                  <div>
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{event.label}</span>
+                    <p className="text-xs text-muted-foreground">{event.description}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-3 pt-2 border-t border-border">
+            <button
+              onClick={() => waSaveMutation.mutate()}
+              disabled={waSaveMutation.isPending || !waPhoneNumberId || !waAccessToken}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+              <Check className="h-4 w-4" />
+              {waSaveMutation.isPending ? "Saving..." : "Save"}
+            </button>
+
+            <button
+              onClick={handleWaTest}
+              disabled={waTestStatus === "sending" || !waPhoneNumberId || !whatsapp?.id}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm hover:bg-accent disabled:opacity-50 transition-colors"
+            >
+              <Send className="h-4 w-4" />
+              {waTestStatus === "sending" ? "Sending..." : waTestStatus === "success" ? "Sent!" : waTestStatus === "error" ? "Failed" : "Test"}
+            </button>
+
+            {whatsapp?.id && (
+              <button
+                onClick={() => { if (confirm("Remove WhatsApp integration?")) waDeleteMutation.mutate(); }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm text-destructive hover:bg-destructive/10 transition-colors ml-auto"
+              >
+                <Trash2 className="h-4 w-4" />
+                Remove
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Email - Coming Soon */}
-      <div className="rounded-lg border border-border bg-card opacity-60">
-        <div className="px-6 py-4 flex items-center justify-between">
+      {/* Email Integration */}
+      <div className="rounded-lg border border-border bg-card">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Mail className="h-5 w-5" />
             <div>
               <h2 className="font-semibold">Email</h2>
-              <p className="text-xs text-muted-foreground">Email notifications via Resend or SendGrid</p>
+              <p className="text-xs text-muted-foreground">Email notifications via Resend</p>
             </div>
           </div>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">Coming Soon</span>
+          <div className="flex items-center gap-2">
+            <span className={cn(
+              "text-xs px-2 py-0.5 rounded-full",
+              emIsConnected ? "bg-green-500/20 text-green-500" : "bg-muted text-muted-foreground"
+            )}>
+              {emIsConnected ? "Connected" : "Not Connected"}
+            </span>
+            <label className="relative inline-flex cursor-pointer">
+              <input
+                type="checkbox"
+                checked={emEnabled}
+                onChange={(e) => setEmEnabled(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-9 h-5 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+            </label>
+          </div>
+        </div>
+
+        <div className="px-6 py-5 space-y-4">
+          <div>
+            <label className="text-sm font-medium">Resend API Key</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Get your API key from <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">resend.com</a>
+            </p>
+            <input
+              type="password"
+              placeholder="re_..."
+              value={emApiKey}
+              onChange={(e) => setEmApiKey(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">From Email</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Sender email address (must be verified in Resend)
+            </p>
+            <input
+              type="email"
+              placeholder="notifications@yourdomain.com"
+              value={emFromEmail}
+              onChange={(e) => setEmFromEmail(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">To Email</label>
+            <p className="text-xs text-muted-foreground mb-1.5">
+              Email address that will receive notifications
+            </p>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              value={emToEmail}
+              onChange={(e) => setEmToEmail(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          {/* Events */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Notification Events</label>
+            <div className="space-y-2">
+              {AVAILABLE_EVENTS.map((event) => (
+                <label key={event.key} className="flex items-start gap-3 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    checked={emSelectedEvents.includes(event.key)}
+                    onChange={() => toggleEmEvent(event.key)}
+                    className="mt-0.5 rounded border-border"
+                  />
+                  <div>
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{event.label}</span>
+                    <p className="text-xs text-muted-foreground">{event.description}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-3 pt-2 border-t border-border">
+            <button
+              onClick={() => emSaveMutation.mutate()}
+              disabled={emSaveMutation.isPending || !emApiKey || !emToEmail}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+              <Check className="h-4 w-4" />
+              {emSaveMutation.isPending ? "Saving..." : "Save"}
+            </button>
+
+            <button
+              onClick={handleEmTest}
+              disabled={emTestStatus === "sending" || !emApiKey || !email?.id}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm hover:bg-accent disabled:opacity-50 transition-colors"
+            >
+              <Send className="h-4 w-4" />
+              {emTestStatus === "sending" ? "Sending..." : emTestStatus === "success" ? "Sent!" : emTestStatus === "error" ? "Failed" : "Test"}
+            </button>
+
+            {email?.id && (
+              <button
+                onClick={() => { if (confirm("Remove Email integration?")) emDeleteMutation.mutate(); }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm text-destructive hover:bg-destructive/10 transition-colors ml-auto"
+              >
+                <Trash2 className="h-4 w-4" />
+                Remove
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
