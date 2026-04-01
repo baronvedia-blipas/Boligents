@@ -33,6 +33,7 @@ import { assetRoutes } from "./routes/assets.js";
 import { accessRoutes } from "./routes/access.js";
 import { marketplaceRoutes } from "./routes/marketplace.js";
 import { agentTemplatesRoutes } from "./routes/agent-templates.js";
+import { apiDocsRoutes } from "./routes/api-docs.js";
 import { pluginRoutes } from "./routes/plugins.js";
 import { pluginUiStaticRoutes } from "./routes/plugin-ui-static.js";
 import { slackRoutes } from "./routes/slack.js";
@@ -171,6 +172,7 @@ export async function createApp(
   api.use(emailRoutes(db));
   api.use(marketplaceRoutes(db));
   api.use(agentTemplatesRoutes());
+  api.use(apiDocsRoutes());
   const hostServicesDisposers = new Map<string, () => void>();
   const workerManager = createPluginWorkerManager();
   const pluginRegistry = pluginRegistryService(db);

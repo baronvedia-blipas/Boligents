@@ -1,0 +1,76 @@
+# ============================================
+# Boligents Production Dockerfile
+# Multi-stage build optimized for size and speed
+# ============================================
+
+# Stage 1: Dependencies
+FROM node:20-alpine AS deps
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+
+# Copy package files only (for layer caching)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY cli/package.json cli/
+COPY server/package.json server/
+COPY ui/package.json ui/
+COPY packages/db/package.json packages/db/
+COPY packages/shared/package.json packages/shared/
+COPY packages/adapter-utils/package.json packages/adapter-utils/
+COPY packages/plugins/sdk/package.json packages/plugins/sdk/
+COPY packages/adapters/claude-local/package.json packages/adapters/claude-local/
+COPY packages/adapters/codex-local/package.json packages/adapters/codex-local/
+COPY packages/adapters/cursor-local/package.json packages/adapters/cursor-local/
+COPY packages/adapters/gemini-local/package.json packages/adapters/gemini-local/
+COPY packages/adapters/openclaw-gateway/package.json packages/adapters/openclaw-gateway/
+COPY packages/adapters/opencode-local/package.json packages/adapters/opencode-local/
+COPY packages/adapters/pi-local/package.json packages/adapters/pi-local/
+
+RUN pnpm install --frozen-lockfile --prod=false
+
+# Stage 2: Build
+FROM node:20-alpine AS builder
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Build in correct order: shared -> db -> adapters -> plugins -> ui -> server
+RUN pnpm build
+
+# Stage 3: Production
+FROM node:20-alpine AS runner
+RUN apk add --no-cache libc6-compat tini
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3100
+ENV SERVE_UI=true
+
+# Copy only what's needed
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/pnpm-lock.yaml ./
+COPY --from=builder /app/pnpm-workspace.yaml ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/server/dist ./server/dist
+COPY --from=builder /app/server/package.json ./server/
+COPY --from=builder /app/server/node_modules ./server/node_modules
+COPY --from=builder /app/server/ui-dist ./server/ui-dist
+COPY --from=builder /app/server/skills ./server/skills
+COPY --from=builder /app/packages ./packages
+COPY --from=builder /app/cli/dist ./cli/dist
+COPY --from=builder /app/cli/package.json ./cli/
+COPY --from=builder /app/teams ./teams
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3100/api/health || exit 1
+
+EXPOSE 3100
+
+# Use tini for proper signal handling
+ENTRYPOINT ["tini", "--"]
+CMD ["node", "server/dist/index.js"]

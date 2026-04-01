@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: boligents
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-boligents}
+      POSTGRES_DB: boligents
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boligents"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  boligents:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3100}:3100"
+    environment:
+      DATABASE_URL: postgres://boligents:${POSTGRES_PASSWORD:-boligents}@postgres:5432/boligents
+      PORT: "3100"
+      SERVE_UI: "true"
+      BOLIGENTS_DEPLOYMENT_MODE: authenticated
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - boligents-data:/app/data
+
+volumes:
+  pgdata:
+  boligents-data:

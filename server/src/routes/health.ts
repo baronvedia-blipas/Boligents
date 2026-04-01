@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Db } from "@boligents/db";
 import { and, count, eq, gt, inArray, isNull, sql } from "drizzle-orm";
-import { heartbeatRuns, instanceUserRoles, invites } from "@boligents/db";
+import { agents, heartbeatRuns, instanceUserRoles, invites } from "@boligents/db";
 import type { DeploymentExposure, DeploymentMode } from "@boligents/shared";
 import { readPersistedDevServerStatus, toDevServerHealthStatus } from "../dev-server-status.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
@@ -97,6 +97,57 @@ export function healthRoutes(
         companyDeletionEnabled: opts.companyDeletionEnabled,
       },
       ...(devServer ? { devServer } : {}),
+    });
+  });
+
+  router.get("/detailed", async (_req, res) => {
+    const checks: Record<string, { status: string; latencyMs?: number; error?: string }> = {};
+
+    // DB check
+    const dbStart = Date.now();
+    try {
+      if (db) {
+        await db.execute(sql`SELECT 1`);
+        checks.database = { status: "ok", latencyMs: Date.now() - dbStart };
+      } else {
+        checks.database = { status: "error", error: "no database connection" };
+      }
+    } catch (err: any) {
+      checks.database = { status: "error", latencyMs: Date.now() - dbStart, error: err.message };
+    }
+
+    // Agent count
+    try {
+      if (db) {
+        await db.select({ count: sql<number>`count(*)::int` }).from(agents);
+        checks.agents = { status: "ok", latencyMs: 0 };
+      } else {
+        checks.agents = { status: "error", error: "no database connection" };
+      }
+    } catch (err: any) {
+      checks.agents = { status: "error", error: err.message };
+    }
+
+    // Memory usage
+    const mem = process.memoryUsage();
+    checks.memory = {
+      status: mem.heapUsed < 500_000_000 ? "ok" : "warning",
+      latencyMs: 0,
+    };
+
+    const allOk = Object.values(checks).every((c) => c.status === "ok");
+
+    res.status(allOk ? 200 : 503).json({
+      status: allOk ? "healthy" : "degraded",
+      version: serverVersion,
+      uptime: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+      checks,
+      memory: {
+        heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
+        heapTotalMB: Math.round(mem.heapTotal / 1024 / 1024),
+        rssMB: Math.round(mem.rss / 1024 / 1024),
+      },
     });
   });
 
