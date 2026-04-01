@@ -1177,7 +1177,7 @@ describe("ensureRuntimeServicesForRun", () => {
     });
     await releaseRuntimeServicesForRun(runId);
     leasedRunIds.delete(runId);
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, process.platform === "win32" ? 1500 : 250));
 
     await expect(fetch(services[0]!.url!)).rejects.toThrow();
   });
@@ -1478,7 +1478,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     });
     await releaseRuntimeServicesForRun(runId);
     leasedRunIds.delete(runId);
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, process.platform === "win32" ? 1500 : 250));
 
     await expect(fetch(services[0]!.url!)).rejects.toThrow();
 

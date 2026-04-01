@@ -9,14 +9,14 @@ import {
 
 const TEMPLATE = `<!doctype html>
 <head>
-    <!-- PAPERCLIP_RUNTIME_BRANDING_START -->
-    <!-- PAPERCLIP_RUNTIME_BRANDING_END -->
-    <!-- PAPERCLIP_FAVICON_START -->
+    <!-- BOLIGENTS_RUNTIME_BRANDING_START -->
+    <!-- BOLIGENTS_RUNTIME_BRANDING_END -->
+    <!-- BOLIGENTS_FAVICON_START -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <!-- PAPERCLIP_FAVICON_END -->
+    <!-- BOLIGENTS_FAVICON_END -->
 </head>`;
 
 describe("ui branding", () => {
