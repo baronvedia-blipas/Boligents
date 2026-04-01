@@ -32,6 +32,7 @@ import { CompanyImport } from "./pages/CompanyImport";
 const Marketplace = lazy(() => import("./pages/Marketplace").then((m) => ({ default: m.Marketplace })));
 const MarketplaceTeamDetail = lazy(() => import("./pages/MarketplaceTeamDetail").then((m) => ({ default: m.MarketplaceTeamDetail })));
 const Analytics = lazy(() => import("./pages/Analytics").then((m) => ({ default: m.Analytics })));
+const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder").then((m) => ({ default: m.WorkflowBuilder })));
 const IntegrationsSettings = lazy(() => import("./pages/IntegrationsSettings").then((m) => ({ default: m.IntegrationsSettings })));
 import { DesignGuide } from "./pages/DesignGuide";
 import { InstanceGeneralSettings } from "./pages/InstanceGeneralSettings";
@@ -167,6 +168,7 @@ function boardRoutes() {
       <Route path="issues/:issueId" element={<IssueDetail />} />
       <Route path="routines" element={<Routines />} />
       <Route path="routines/:routineId" element={<RoutineDetail />} />
+      <Route path="routines/:routineId/workflow" element={<WorkflowBuilder />} />
       <Route path="execution-workspaces/:workspaceId" element={<ExecutionWorkspaceDetail />} />
       <Route path="goals" element={<Goals />} />
       <Route path="goals/:goalId" element={<GoalDetail />} />

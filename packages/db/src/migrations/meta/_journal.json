@@ -330,6 +330,13 @@
       "when": 1774992937681,
       "tag": "0046_cheerful_night_nurse",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1775010256239,
+      "tag": "0047_friendly_reptil",
+      "breakpoints": true
     }
   ]
 }
